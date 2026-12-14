@@ -1,0 +1,89 @@
+---
+/**
+ * 给 Markdown 代码块加顶部工具栏：左侧语言、右侧一键复制。
+ *
+ * 用渐进增强而不是构建插件：原始 HTML 里已经有 <pre data-language>，
+ * 页面加载后包一层容器即可，复制失败也不会影响代码本身的展示。
+ */
+---
+
+<script is:inline>
+  (() => {
+    const copyText = async (text) => {
+      // 优先 Clipboard API；HTTP 或旧浏览器回退到 textarea + execCommand
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text)
+          return true
+        } catch {
+          /* 继续走回退方案 */
+        }
+      }
+
+      const area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', '')
+      area.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0'
+      document.body.appendChild(area)
+      area.select()
+
+      let ok = false
+      try {
+        ok = document.execCommand('copy')
+      } catch {
+        ok = false
+      }
+      area.remove()
+      return ok
+    }
+
+    const enhance = () => {
+      document.querySelectorAll('.markdown-body pre').forEach((pre) => {
+        // 已经处理过（重复执行或组件复用）就跳过
+        if (pre.parentElement?.classList.contains('code-block')) {
+          return
+        }
+
+        const wrapper = document.createElement('div')
+        wrapper.className = 'code-block'
+        pre.parentNode.insertBefore(wrapper, pre)
+        wrapper.appendChild(pre)
+
+        const bar = document.createElement('div')
+        bar.className = 'code-block__bar'
+
+        const language = document.createElement('span')
+        language.className = 'code-block__lang'
+        language.textContent = pre.dataset.language || 'code'
+
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'code-block__copy'
+        button.textContent = '复制'
+        button.setAttribute('aria-label', '复制代码')
+
+        button.addEventListener('click', async () => {
+          const code = pre.querySelector('code')
+          const text = (code?.textContent || '').replace(/\n$/, '')
+          const ok = await copyText(text)
+
+          button.textContent = ok ? '已复制' : '复制失败'
+          button.classList.toggle('is-done', ok)
+          window.setTimeout(() => {
+            button.textContent = '复制'
+            button.classList.remove('is-done')
+          }, 1600)
+        })
+
+        bar.append(language, button)
+        wrapper.prepend(bar)
+      })
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', enhance)
+    } else {
+      enhance()
+    }
+  })()
+</script>
