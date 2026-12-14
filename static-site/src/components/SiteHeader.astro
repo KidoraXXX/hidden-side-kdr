@@ -215,13 +215,46 @@ const isActive = (itemPath: string) =>
       font-size: 0.75rem;
     }
 
-    /* 窄屏只留图标，避免和导航文字抢空间 */
+    /* 窄屏只留图标，并放大成可稳定点击的圆形按钮 */
     .theme-toggle__text {
       display: none;
     }
 
+    .theme-toggle {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
     .theme-toggle .icon {
       margin-right: 0;
+    }
+  }
+
+  /* 手机宽度下六个带图标的链接放不下一行，隐藏图标让导航保持单行 */
+  @media (max-width: 640px) {
+    .nav__icon {
+      display: none;
+    }
+
+    .nav__link {
+      padding: 11px 8px;
+    }
+  }
+
+  /* 320px 级小屏再压缩间距，避免再次换行 */
+  @media (max-width: 360px) {
+    .nav__link {
+      padding: 10px 6px;
+      font-size: 0.82rem;
+    }
+
+    /* 防止大标题在 320px 下被拆成两行 */
+    .hero__title {
+      font-size: 1.55rem;
+      letter-spacing: 0.06em;
     }
   }
 </style>

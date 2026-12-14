@@ -113,6 +113,7 @@ a {
 
 .markdown-body {
   word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .markdown-body h1,
@@ -239,5 +240,17 @@ a {
 
   .panel {
     padding: 18px 16px;
+  }
+
+  /* 宽表格在手机上改为横向滚动，避免撑破正文 */
+  .markdown-body table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .markdown-body th,
+  .markdown-body td {
+    white-space: nowrap;
   }
 }
