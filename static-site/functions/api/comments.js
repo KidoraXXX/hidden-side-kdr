@@ -15,6 +15,18 @@ export async function onRequestGet({ request, env }) {
   const token = env.GISCUS_TOKEN
   if (!token) return json({ comments: null })
 
+  // 5 分钟 KV 缓存，减少 GitHub 搜索 API 调用；未绑定 KV 时直接跳过
+  const kv = env.BLOG_KV
+  const cacheKey = `comments:${id}`
+  if (kv) {
+    try {
+      const cached = await kv.get(cacheKey)
+      if (cached !== null) return json({ comments: Number(cached) })
+    } catch {
+      /* 缓存读取失败不影响查询 */
+    }
+  }
+
   // Giscus 的 pathname 映射会把 /articles/20/ 换成 articles/20/（或去掉末尾斜杠）
   const titles = [`articles/${id}/`, `articles/${id}`]
   const query = `query($q: String!) {
@@ -44,7 +56,17 @@ export async function onRequestGet({ request, env }) {
     const payload = await response.json()
     const nodes = payload?.data?.search?.nodes || []
     const hit = nodes.find((node) => titles.includes(node?.title))
-    return json({ comments: hit?.comments?.totalCount ?? 0 })
+    const total = hit?.comments?.totalCount ?? 0
+
+    if (kv) {
+      try {
+        await kv.put(cacheKey, String(total), { expirationTtl: 300 })
+      } catch {
+        /* 缓存写入失败不影响返回 */
+      }
+    }
+
+    return json({ comments: total })
   } catch {
     return json({ comments: null })
   }
