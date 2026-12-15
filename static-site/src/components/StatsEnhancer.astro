@@ -1,0 +1,104 @@
+---
+/**
+ * 让阅读 / 点赞 / 评论数从 Cloudflare Pages Functions（/api/*）实时加载。
+ *
+ * 本地 `astro dev` 没有 Functions，请求会失败，此时保留 md 里的静态数字。
+ */
+---
+
+<script is:inline>
+  (() => {
+    const getJson = async (url) => {
+      try {
+        const res = await fetch(url, {
+          headers: { accept: 'application/json' },
+          cache: 'no-store',
+        })
+        return res.ok ? await res.json() : null
+      } catch {
+        return null
+      }
+    }
+
+    const elements = (stat, key) =>
+      [...document.querySelectorAll(`[data-stat="${stat}"]`)].filter((el) => el.dataset.key === key)
+
+    const setText = (stat, key, label, value) => {
+      elements(stat, key).forEach((el) => {
+        el.textContent = `${label} ${value}`
+      })
+    }
+
+    const applyLikes = (key, likes, liked) => {
+      elements('likes', key).forEach((el) => {
+        el.textContent = `${liked ? '已赞' : '点赞'} ${likes}`
+        el.classList.toggle('is-liked', liked)
+      })
+    }
+
+    const keys = [
+      ...new Set(
+        [...document.querySelectorAll('[data-stat]')]
+          .map((el) => el.dataset.key)
+          .filter(Boolean),
+      ),
+    ]
+
+    const detail = document.querySelector('[data-article-detail]')
+    const detailKey = detail?.dataset.articleKey || ''
+
+    const load = async (key) => {
+      const encoded = encodeURIComponent(key)
+
+      // 详情页 POST 一次计数（服务端按 IP 每天去重）；列表页只读
+      const viewsPromise =
+        key === detailKey
+          ? fetch(`/api/views?id=${encoded}`, {
+              method: 'POST',
+              headers: { accept: 'application/json' },
+            })
+              .then((res) => (res.ok ? res.json() : null))
+              .catch(() => null)
+          : getJson(`/api/views?id=${encoded}`)
+
+      const [views, likes, comments] = await Promise.all([
+        viewsPromise,
+        getJson(`/api/likes?id=${encoded}`),
+        getJson(`/api/comments?id=${encoded}`),
+      ])
+
+      if (views && typeof views.views === 'number') {
+        setText('views', key, '阅读', views.views)
+      }
+      if (likes && typeof likes.likes === 'number') {
+        applyLikes(key, likes.likes, Boolean(likes.liked))
+      }
+      if (comments && typeof comments.comments === 'number') {
+        setText('comments', key, '评论', comments.comments)
+      }
+    }
+
+    keys.forEach((key) => {
+      void load(key)
+    })
+
+    document.querySelectorAll('[data-like-toggle]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const key = button.dataset.key
+        const liked = button.classList.contains('is-liked')
+
+        const res = await fetch('/api/likes', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ id: key, like: !liked }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+
+        if (res && typeof res.likes === 'number') {
+          applyLikes(key, res.likes, Boolean(res.liked))
+        }
+      })
+    })
+  })()
+</script>

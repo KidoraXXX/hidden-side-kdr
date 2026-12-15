@@ -1,6 +1,7 @@
 ---
 import CodeEnhancer from '../components/CodeEnhancer.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import StatsEnhancer from '../components/StatsEnhancer.astro'
 import { site } from '../config'
 import '../styles/main.css'
 
@@ -53,6 +54,7 @@ const { title = site.title, description = `${site.author} 的个人博客` } = A
     </footer>
 
     <CodeEnhancer />
+    <StatsEnhancer />
   </body>
 </html>
 

@@ -9,13 +9,19 @@ interface Props {
 }
 
 const { frontmatter } = Astro.props
+
+/** 与 md 文件名一致，作为统计接口的文章标识 */
+const articleKey = Astro.url.pathname
+  .replace(/^\/articles\//, '')
+  .replace(/\/$/, '')
+  .replace(/\.md$/, '')
 ---
 
 <BaseLayout
   title={`${frontmatter.title} · ${site.title}`}
   description={frontmatter.summary ?? site.title}
 >
-  <article class="panel">
+  <article class="panel" data-article-detail data-article-key={articleKey}>
     <h1 class="title">
       {frontmatter.title}
       {frontmatter.recommend && <span class="tag">精选</span>}
@@ -24,9 +30,20 @@ const { frontmatter } = Astro.props
     <div class="meta detail-meta">
       {frontmatter.category && <span>{frontmatter.category}</span>}
       <span>{frontmatter.date}</span>
-      {typeof frontmatter.views === 'number' && <span>阅读 {frontmatter.views}</span>}
-      {typeof frontmatter.likes === 'number' && <span>点赞 {frontmatter.likes}</span>}
-      {typeof frontmatter.comments === 'number' && <span>评论 {frontmatter.comments}</span>}
+      {typeof frontmatter.views === 'number' && <span data-stat="views" data-key={articleKey}>阅读 {frontmatter.views}</span>}
+      {typeof frontmatter.likes === 'number' && (
+        <button
+          type="button"
+          class="stat-like"
+          data-stat="likes"
+          data-key={articleKey}
+          data-like-toggle
+          aria-label="点赞"
+        >
+          点赞 {frontmatter.likes}
+        </button>
+      )}
+      {typeof frontmatter.comments === 'number' && <span data-stat="comments" data-key={articleKey}>评论 {frontmatter.comments}</span>}
     </div>
 
     <div class="markdown-body">
@@ -57,6 +74,27 @@ const { frontmatter } = Astro.props
     gap: 14px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--kdr-border);
+  }
+
+  .stat-like {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  .stat-like:hover,
+  .stat-like.is-liked {
+    color: var(--kdr-link);
+  }
+
+  .stat-like:focus-visible {
+    outline: 2px solid var(--kdr-link);
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 
   .markdown-body {

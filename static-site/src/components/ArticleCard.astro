@@ -19,9 +19,9 @@ const { article } = Astro.props
       <div class="card__meta meta">
         {article.category && <span>{article.category}</span>}
         <span>{article.date}</span>
-        {typeof article.views === 'number' && <span>阅读 {article.views}</span>}
-        {typeof article.likes === 'number' && <span>点赞 {article.likes}</span>}
-        {typeof article.comments === 'number' && <span>评论 {article.comments}</span>}
+        {typeof article.views === 'number' && <span data-stat="views" data-key={article.slug}>阅读 {article.views}</span>}
+        {typeof article.likes === 'number' && <span data-stat="likes" data-key={article.slug}>点赞 {article.likes}</span>}
+        {typeof article.comments === 'number' && <span data-stat="comments" data-key={article.slug}>评论 {article.comments}</span>}
       </div>
     </div>
 
