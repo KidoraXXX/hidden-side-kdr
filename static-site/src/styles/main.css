@@ -13,6 +13,8 @@
   --kdr-code-inline-bg: #f0f0f0;
   --kdr-tag-border: #e6a23c;
   --kdr-tag-text: #b88230;
+  --kdr-like: #e5484d;
+  --kdr-like-soft: rgba(229, 72, 77, 0.08);
 
   color-scheme: light;
 }
@@ -35,6 +37,8 @@
   --kdr-code-inline-bg: #26282c;
   --kdr-tag-border: #8a6a2f;
   --kdr-tag-text: #e0b268;
+  --kdr-like: #ff7378;
+  --kdr-like-soft: rgba(255, 115, 120, 0.14);
 
   color-scheme: dark;
 }

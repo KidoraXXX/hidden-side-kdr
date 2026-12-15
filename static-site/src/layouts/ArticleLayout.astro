@@ -31,23 +31,29 @@ const articleKey = Astro.url.pathname
       {frontmatter.category && <span>{frontmatter.category}</span>}
       <span>{frontmatter.date}</span>
       {typeof frontmatter.views === 'number' && <span data-stat="views" data-key={articleKey}>阅读 {frontmatter.views}</span>}
-      {typeof frontmatter.likes === 'number' && (
-        <button
-          type="button"
-          class="stat-like"
-          data-stat="likes"
-          data-key={articleKey}
-          data-like-toggle
-          aria-label="点赞"
-        >
-          点赞 {frontmatter.likes}
-        </button>
-      )}
+      {typeof frontmatter.likes === 'number' && <span data-stat="likes" data-key={articleKey}>点赞 {frontmatter.likes}</span>}
       {typeof frontmatter.comments === 'number' && <span data-stat="comments" data-key={articleKey}>评论 {frontmatter.comments}</span>}
     </div>
 
     <div class="markdown-body">
       <slot />
+    </div>
+
+    <div class="article-actions">
+      <button
+        type="button"
+        class="like-button"
+        data-stat="likes"
+        data-key={articleKey}
+        data-like-toggle
+        aria-pressed="false"
+      >
+        <svg class="like-button__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="like-button__label" data-like-label>点赞</span>
+        <span class="like-button__count" data-like-count>{frontmatter.likes}</span>
+      </button>
     </div>
 
     <Giscus />
@@ -76,25 +82,87 @@ const articleKey = Astro.url.pathname
     border-bottom: 1px solid var(--kdr-border);
   }
 
-  .stat-like {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
+  .article-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  .like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 1px solid var(--kdr-border);
+    border-radius: 999px;
+    background: var(--kdr-surface);
+    color: var(--kdr-text);
     font: inherit;
-    line-height: inherit;
+    font-size: 0.94rem;
+    line-height: 1.4;
     cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease,
+      transform 0.1s ease;
   }
 
-  .stat-like:hover,
-  .stat-like.is-liked {
-    color: var(--kdr-link);
+  .like-button:hover {
+    border-color: var(--kdr-like);
+    color: var(--kdr-like);
   }
 
-  .stat-like:focus-visible {
-    outline: 2px solid var(--kdr-link);
+  .like-button:active {
+    transform: scale(0.97);
+  }
+
+  .like-button:focus-visible {
+    outline: 2px solid var(--kdr-like);
     outline-offset: 2px;
-    border-radius: 3px;
+  }
+
+  .like-button__icon {
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .like-button__count {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--kdr-hover-bg);
+    color: var(--kdr-text-soft);
+    font-size: 0.82rem;
+  }
+
+  .like-button.is-liked {
+    border-color: var(--kdr-like);
+    color: var(--kdr-like);
+    background: var(--kdr-like-soft);
+  }
+
+  .like-button.is-liked .like-button__icon {
+    fill: currentColor;
+    animation: like-pop 0.25s ease;
+  }
+
+  .like-button.is-liked .like-button__count {
+    background: var(--kdr-like-soft);
+    color: var(--kdr-like);
+  }
+
+  @keyframes like-pop {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.28);
+    }
+    100% {
+      transform: scale(1);
+    }
   }
 
   .markdown-body {

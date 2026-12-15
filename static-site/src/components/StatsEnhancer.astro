@@ -31,7 +31,15 @@
 
     const applyLikes = (key, likes, liked) => {
       elements('likes', key).forEach((el) => {
-        el.textContent = `${liked ? '已赞' : '点赞'} ${likes}`
+        if (el.matches('[data-like-toggle]')) {
+          const label = el.querySelector('[data-like-label]')
+          const count = el.querySelector('[data-like-count]')
+          if (label) label.textContent = liked ? '已赞' : '点赞'
+          if (count) count.textContent = String(likes)
+          el.setAttribute('aria-pressed', String(liked))
+        } else {
+          el.textContent = `${liked ? '已赞' : '点赞'} ${likes}`
+        }
         el.classList.toggle('is-liked', liked)
       })
     }
