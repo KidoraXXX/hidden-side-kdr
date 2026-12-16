@@ -9,8 +9,8 @@ export const site = {
   subtitle: '路过的人，欢迎你，来看看吧',
   author: 'KdRefrain',
   authorAvatar: '/img/CreatorAvatar.webp',
-  /** 备案号，备案通过后填写，例如：粤ICP备12345678号 */
-  icp: '',
+  /** ICP 备案号 */
+  icp: '粤ICP备2026197892号-1',
 }
 
 export interface LinkItem {
